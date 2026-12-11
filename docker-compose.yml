@@ -81,7 +81,30 @@ services:
     user: unifi
     restart: unless-stopped
 
+  nolongerevil:
+    # Self-hosted server for the NoLongerEvil-flashed Nest Gen 2; no armv7 image is published, so build from source
+    build: https://github.com/codykociemba/NoLongerEvil-SelfHosted.git#v1.0.2
+    image: nolongerevil-selfhosted:1.0.2
+    container_name: nolongerevil-server
+    ports:
+      - 8000:8000 # Device API (the Nest connects here)
+      - 8082:8082 # Dashboard/control API, no auth: never expose publicly
+    environment:
+      - API_ORIGIN=http://192.168.1.10:8000
+      - MQTT_HOST=192.168.1.10
+      - MQTT_PORT=1883
+      - MQTT_DISCOVERY_PREFIX=ha # matches HA's MQTT discovery prefix
+    volumes:
+      - nolongerevil-data:/app/data
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+    restart: unless-stopped
+
 volumes:
   proxy-manager:
   letsencrypt:
   node-red:
+  nolongerevil-data:
+    name: nolongerevil-data
